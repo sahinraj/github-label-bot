@@ -86,9 +86,12 @@ export async function listManagedRepos(
 
   const targetOwner = settings.owner || identity.login;
 
+  const visibility = settings.skip_private ? "public" : "all";
+
   if (!settings.owner && !identity.isBot) {
     const repos = await octokit.paginate(octokit.repos.listForAuthenticatedUser, {
       affiliation: "owner",
+      visibility,
       per_page: 100,
     });
     for (const r of repos) addRepo(r);
@@ -96,7 +99,7 @@ export async function listManagedRepos(
     try {
       const repos = await octokit.paginate(octokit.repos.listForOrg, {
         org: targetOwner,
-        type: "all",
+        type: visibility,
         per_page: 100,
       });
       for (const r of repos) addRepo(r);
@@ -118,7 +121,7 @@ export async function listManagedRepos(
     if (org.toLowerCase() === targetOwner.toLowerCase()) continue;
     const repos = await octokit.paginate(octokit.repos.listForOrg, {
       org,
-      type: "all",
+      type: visibility,
       per_page: 100,
     });
     for (const r of repos) addRepo(r);
