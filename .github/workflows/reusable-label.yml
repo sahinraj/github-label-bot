@@ -1,0 +1,65 @@
+name: Reusable Issue & PR Labeler
+
+# Optional workflow_call entrypoint so individual repositories can get instant labeling
+# on issues / pull_request events while still pulling the shared config from this central repo.
+on:
+  workflow_call:
+    inputs:
+      config_repo:
+        description: "Central repo containing config/*.yml and this bot (owner/repo)"
+        type: string
+        required: true
+      config_ref:
+        description: "Branch, tag, or SHA of config_repo"
+        type: string
+        default: "main"
+      issue_number:
+        description: "Issue or PR number to label"
+        type: number
+        required: true
+      dry_run:
+        description: "Preview changes without modifying GitHub"
+        type: boolean
+        default: false
+    secrets:
+      token:
+        description: "Optional GitHub token (defaults to caller repository GITHUB_TOKEN)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout central label-bot config & engine
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.config_repo }}
+          ref: ${{ inputs.config_ref }}
+          path: .label-bot
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build
+        working-directory: .label-bot
+        run: npm ci && npm run build
+
+      - name: Label issue or PR
+        working-directory: .label-bot
+        env:
+          GITHUB_TOKEN: ${{ secrets.token || github.token }}
+          TARGET_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=("--repo" "$TARGET_REPO" "--issue" "$ISSUE_NUMBER")
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=("--dry-run")
+          fi
+          node dist/src/cli.js "${ARGS[@]}"

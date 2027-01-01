@@ -1,0 +1,86 @@
+name: Label Bot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - "src/**"
+  schedule:
+    # Public repos have unlimited Actions minutes.
+    # For a private repo, consider changing this to "0 * * * *" (hourly) to stay on the free tier.
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview changes without modifying GitHub"
+        type: boolean
+        default: true
+      sync_only:
+        description: "Only sync/migrate/prune labels (skip issue/PR auto-labeling)"
+        type: boolean
+        default: false
+      target_repo:
+        description: "Optional single repo to target (owner/repo)"
+        type: string
+        default: ""
+
+concurrency:
+  group: github-label-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync-and-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret configuration
+        id: check_secret
+        env:
+          LABEL_BOT_TOKEN: ${{ secrets.LABEL_BOT_TOKEN }}
+        run: |
+          if [ -z "$LABEL_BOT_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::LABEL_BOT_TOKEN secret is not set yet. Add a fine-grained PAT under Settings -> Secrets and variables -> Actions -> LABEL_BOT_TOKEN to activate github-label-bot."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check_secret.outputs.configured == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check_secret.outputs.configured == 'true'
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm ci
+        if: steps.check_secret.outputs.configured == 'true'
+
+      - run: npm run build
+        if: steps.check_secret.outputs.configured == 'true'
+
+      - name: Run label sync and auto-labeling
+        if: steps.check_secret.outputs.configured == 'true'
+        env:
+          LABEL_BOT_TOKEN: ${{ secrets.LABEL_BOT_TOKEN }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_SYNC_ONLY: ${{ inputs.sync_only }}
+          INPUT_TARGET_REPO: ${{ inputs.target_repo }}
+        run: |
+          ARGS=()
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=("--dry-run")
+          elif [ "$INPUT_DRY_RUN" = "false" ]; then
+            ARGS+=("--no-dry-run")
+          fi
+          if [ "$INPUT_SYNC_ONLY" = "true" ]; then
+            ARGS+=("--sync-only")
+          fi
+          if [ -n "$INPUT_TARGET_REPO" ]; then
+            ARGS+=("--repo" "$INPUT_TARGET_REPO")
+          fi
+          node dist/src/cli.js "${ARGS[@]}"

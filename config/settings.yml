@@ -1,0 +1,50 @@
+# Global bot behavior & repository targeting settings.
+
+version: 1
+
+# Optional explicit owner (user or org login) whose repos to scan.
+# Leave empty to automatically target the authenticated token owner.
+owner: ""
+
+# Extra GitHub organizations to scan (in addition to owner). Leave empty for personal repos only.
+orgs: []
+
+# Repository filters.
+skip_archived: true
+skip_forks: true
+skip_private: false
+
+# Glob patterns ("owner/repo" or "repo") to exclude from both label sync and auto-labeling.
+exclude:
+  # - "*/sandbox-*"
+  # - "my-user/legacy-repo"
+  []
+
+# Force every managed repository to match config/labels.yml exactly.
+# When migrate_aliases is true, existing issues/PRs carrying alias labels
+# (e.g. "bug" -> "type:bug") are migrated BEFORE the old label is deleted.
+prune_unknown_labels: true
+migrate_aliases: true
+
+# Issue/PR auto-labeling behavior.
+enable_auto_labeling: true
+backfill_state: "open" # "open" | "all"
+max_issues_per_repo: 200 # safety cap per run (0 = unlimited)
+
+# Safety & human-override settings.
+# When dry_run is true, the bot logs planned changes without modifying GitHub.
+dry_run: false
+
+# Never re-add a label that a human explicitly removed on that issue/PR.
+respect_human_overrides: true
+
+# Never replace a label in an exclusive category (type:*, priority:*) if a human applied it.
+# Note: when running with a personal PAT (non-Bot actor), the bot treats existing exclusive
+# labels conservatively and will not overwrite them (except always_recompute categories like size:*).
+respect_human_exclusive: true
+
+# Logins treated as bot actors in addition to GitHub accounts with type === "Bot".
+bot_actors:
+  - "github-actions[bot]"
+  - "dependabot[bot]"
+  - "renovate[bot]"

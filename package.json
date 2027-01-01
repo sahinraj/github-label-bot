@@ -1,0 +1,29 @@
+{
+  "name": "github-label-bot",
+  "version": "1.0.0",
+  "description": "Zero-cloud, zero-LLM, GitHub-native bot that enforces consistent labels across all repositories and deterministically auto-labels open issues and PRs.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "github-label-bot": "./dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/src/cli.js",
+    "dry-run": "node dist/src/cli.js --dry-run"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@octokit/rest": "^21.1.1",
+    "minimatch": "^10.0.1",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
