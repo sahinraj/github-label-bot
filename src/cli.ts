@@ -10,6 +10,7 @@ import {
   listManagedRepos,
   listRepoLabels,
   listTargetIssues,
+  shouldManageRepo,
   type AuthIdentity,
   type ManagedRepo,
 } from "./github.js";
@@ -339,16 +340,21 @@ async function main(): Promise<void> {
       throw new Error(`Invalid --repo "${args.targetRepo}" (expected owner/repo)`);
     }
     const { data } = await octokit.repos.get({ owner: parts[0], repo: parts[1] });
-    repos = [
-      {
-        owner: data.owner.login,
-        repo: data.name,
-        fullName: data.full_name,
-        archived: Boolean(data.archived),
-        fork: data.fork,
-        private: data.private,
-      },
-    ];
+    const candidate: ManagedRepo = {
+      owner: data.owner.login,
+      repo: data.name,
+      fullName: data.full_name,
+      archived: Boolean(data.archived),
+      fork: data.fork,
+      private: data.private,
+    };
+    if (!shouldManageRepo(candidate, config.settings)) {
+      const display = candidate.private ? "[private repository]" : candidate.fullName;
+      console.log(`Skipping ${display} (excluded by settings.yml).`);
+      repos = [];
+    } else {
+      repos = [candidate];
+    }
   } else {
     repos = await listManagedRepos(octokit, config.settings, identity);
   }
@@ -385,8 +391,15 @@ async function main(): Promise<void> {
       totals.removedFromIssues += s.removedFromIssues;
       totals.skippedIssues += s.skippedIssues;
     } catch (err) {
-      const label = repo.private ? "[private repository]" : repo.fullName;
-      console.error(`Error processing ${label}:`, err instanceof Error ? err.message : err);
+      if (repo.private) {
+        // Avoid logging raw error messages that may embed private repository API URLs.
+        const status = (err as { status?: number })?.status;
+        console.error(
+          `Error processing [private repository]: ${status ? `HTTP ${status}` : "unexpected error"}`
+        );
+      } else {
+        console.error(`Error processing ${repo.fullName}:`, err instanceof Error ? err.message : err);
+      }
       process.exitCode = 1;
     }
   }
