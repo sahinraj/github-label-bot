@@ -1,5 +1,410 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitHub Label Bot · Sahin Raj</title><meta name="description" content="Zero-cloud, zero-LLM, GitHub-native bot that enforces consistent labels across all repositories and deterministically auto-labels open issues and PRs.">
-<style>*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#172c32;font:1.15rem/1.6 system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(2rem,8vw,7rem) 1.5rem}header{border-bottom:1px solid #9aa9a5;padding-bottom:1rem}h1{font:500 clamp(2.8rem,8vw,5.4rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:1.2em 0 .35em}p{max-width:54ch}nav{display:flex;flex-wrap:wrap;gap:1.6em;margin-top:2.6rem}a{color:#155758;text-underline-offset:.25em}a:focus-visible{outline:3px solid #b55c00;outline-offset:4px}</style>
-<main><header><a href="https://github.com/sahinraj">Sahin Raj</a> / Projects</header><h1>GitHub Label Bot</h1><p>Zero-cloud, zero-LLM, GitHub-native bot that enforces consistent labels across all repositories and deterministically auto-labels open issues and PRs.</p><nav aria-label="Project links"><a href="https://github.com/sahinraj/github-label-bot">View repository ↗</a></nav></main></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>github-label-bot — Zero-Cloud, Zero-LLM GitHub Label Automation</title>
+  <meta name="description" content="Enforce one consistent label taxonomy across every GitHub repository and deterministically auto-label open issues and pull requests — zero servers, zero LLM API keys, 100% GitHub Actions.">
+  <meta property="og:title" content="github-label-bot">
+  <meta property="og:description" content="Zero-cloud, zero-LLM, GitHub-native bot that enforces consistent labels across all repositories and deterministically auto-labels open issues and PRs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sahinraj.github.io/github-label-bot/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c5c'/%3E%3Cpath d='M9 10.5A1.5 1.5 0 0 1 10.5 9h6.2a1.5 1.5 0 0 1 1.06.44l5.8 5.8a1.5 1.5 0 0 1 0 2.12l-6.2 6.2a1.5 1.5 0 0 1-2.12 0l-5.8-5.8A1.5 1.5 0 0 1 9 16.7v-6.2Z' fill='%23f6f4ec'/%3E%3Ccircle cx='13.5' cy='13.5' r='1.5' fill='%230f5c5c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 6.5A2 2 0 0 1 6.5 4.5h5.17a2 2 0 0 1 1.41.59l6.33 6.32a2 2 0 0 1 0 2.83l-5.17 5.17a2 2 0 0 1-2.83 0L5.09 13.08a2 2 0 0 1-.59-1.41V6.5Z" fill="currentColor"/>
+            <circle cx="9" cy="9" r="1.4" fill="#f6f4ec"/>
+          </svg>
+        </span>
+        <span class="brand-name">github-label-bot</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#tester">Rule tester</a>
+        <a href="#taxonomy">Taxonomy</a>
+        <a href="#setup">Setup</a>
+        <a href="#security">Security</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="release-link" href="https://github.com/sahinraj/github-label-bot/releases/tag/v1.0.0" id="header-release-link">v1.0.0</a>
+        <a class="btn btn-sm btn-primary" href="https://github.com/sahinraj/github-label-bot" id="header-github-link">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Open source · MIT License · GitHub Actions</p>
+          <h1>One label taxonomy across every repository.</h1>
+          <p class="hero-lead">
+            A zero-cloud, zero-LLM bot that keeps names, colors, and descriptions identical
+            across your GitHub repos — and deterministically labels open issues and pull requests.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#setup" id="hero-get-started">Set up in 2 minutes</a>
+            <a class="btn btn-ghost" href="#tester" id="hero-try-tester">Try the rule tester</a>
+          </div>
+          <dl class="hero-facts">
+            <div>
+              <dt>28 labels</dt>
+              <dd>5 structured categories</dd>
+            </div>
+            <div>
+              <dt>0 API keys</dt>
+              <dd>No LLM or third-party host</dd>
+            </div>
+            <div>
+              <dt>3 YAML files</dt>
+              <dd>Single source of truth</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="hero-artifact" aria-label="Example pull request classification">
+          <div class="artifact-window">
+            <div class="artifact-bar">
+              <span class="artifact-repo">owner/web-app</span>
+              <span class="artifact-kind">Pull request #142</span>
+            </div>
+            <div class="artifact-body">
+              <p class="artifact-title">fix(ci): repair broken pages workflow on Node 24</p>
+              <div class="artifact-meta">
+                <span>branch: <code>patch-1</code></span>
+                <span>files: <code>.github/workflows/pages.yml</code></span>
+                <span>diff: <code>+12 −3</code></span>
+              </div>
+              <div class="artifact-divider" role="presentation"></div>
+              <div class="artifact-output-header">
+                <span>Applied deterministically</span>
+                <span class="artifact-timing">rule engine</span>
+              </div>
+              <ul class="artifact-labels" id="hero-sample-labels">
+                <li>
+                  <span class="label-chip" style="--chip-bg:#d73a4a;--chip-fg:#ffffff;">type:bug</span>
+                  <span class="artifact-reason">title prefix <code>^fix:</code></span>
+                </li>
+                <li>
+                  <span class="label-chip" style="--chip-bg:#006b75;--chip-fg:#ffffff;">area:ci</span>
+                  <span class="artifact-reason">path <code>.github/**</code></span>
+                </li>
+                <li>
+                  <span class="label-chip" style="--chip-bg:#7ee787;--chip-fg:#14282e;">size:s</span>
+                  <span class="artifact-reason">diff <code>15 lines</code></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <p class="artifact-caption">
+            <code>title_prefixes</code> outranks <code>paths</code> for single-select <code>type:*</code>,
+            while multi-select <code>area:*</code> still attaches <code>area:ci</code>.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>Three steps, zero infrastructure.</h2>
+          <p class="section-lead">
+            Fork one repository, add a single fine-grained GitHub token secret, and let GitHub Actions
+            handle synchronization and triage on schedule — or instantly via reusable workflow.
+          </p>
+        </div>
+
+        <ol class="pipeline">
+          <li class="pipeline-step">
+            <span class="step-num">01</span>
+            <h3>Sync &amp; migrate</h3>
+            <p>
+              Creates missing labels, fixes drifted colors and descriptions, and migrates legacy
+              GitHub labels (<code>bug</code> → <code>type:bug</code>, <code>enhancement</code> → <code>type:feat</code>)
+              on existing issues and PRs <em>before</em> pruning unknown labels.
+            </p>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">02</span>
+            <h3>Classify deterministically</h3>
+            <p>
+              Runs a strict six-level precedence engine across PR diff size, conventional commit
+              prefixes, branch names, bot authors, title/body keywords, and changed file globs —
+              with <code>status:needs-triage</code> as the safe fallback.
+            </p>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">03</span>
+            <h3>Respect human edits</h3>
+            <p>
+              Inspects the GitHub timeline API before writing so a label removed by a human is never
+              re-added, and existing human-applied exclusive labels (<code>type:*</code>, <code>priority:*</code>)
+              are left untouched.
+            </p>
+          </li>
+        </ol>
+
+        <div class="precedence-strip" aria-label="Rule precedence order">
+          <span class="precedence-label">Single-select precedence</span>
+          <ol class="precedence-list">
+            <li>title prefix</li>
+            <li>branch prefix</li>
+            <li>author</li>
+            <li>title keyword</li>
+            <li>body keyword</li>
+            <li>file path</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tester">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Interactive simulator</p>
+          <h2>Test the rule engine before you install.</h2>
+          <p class="section-lead">
+            Runs the exact deterministic rules from <code>config/rules.yml</code> locally in your browser.
+            Pick a preset or type any issue or pull request details.
+          </p>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Example presets">
+          <button type="button" class="preset-btn is-active" data-preset="bugfix" id="preset-bugfix">Bug fix PR</button>
+          <button type="button" class="preset-btn" data-preset="dependabot" id="preset-dependabot">Dependabot bump</button>
+          <button type="button" class="preset-btn" data-preset="security" id="preset-security">Security report</button>
+          <button type="button" class="preset-btn" data-preset="triage" id="preset-triage">Open question</button>
+        </div>
+
+        <div class="tester-grid">
+          <form class="tester-form" id="rule-tester-form" onsubmit="return false;">
+            <div class="form-row-split">
+              <div class="field">
+                <span class="field-label" id="item-type-label">Item type</span>
+                <div class="segmented" role="group" aria-labelledby="item-type-label">
+                  <button type="button" class="seg-btn is-active" data-kind="pr" id="kind-pr">Pull request</button>
+                  <button type="button" class="seg-btn" data-kind="issue" id="kind-issue">Issue</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="input-author">Author login</label>
+                <input id="input-author" type="text" value="alice" autocomplete="off" placeholder="alice or dependabot[bot]">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="input-title">Title</label>
+              <input id="input-title" type="text" value="fix(ci): repair broken pages workflow on Node 24" autocomplete="off">
+            </div>
+
+            <div class="field">
+              <label for="input-body">Body <span class="label-hint">(optional)</span></label>
+              <textarea id="input-body" rows="2" placeholder="Additional context — e.g. Critical CVE-2026-12345 vulnerability..."></textarea>
+            </div>
+
+            <div class="pr-only-fields" id="pr-only-fields">
+              <div class="form-row-split">
+                <div class="field">
+                  <label for="input-branch">Head branch</label>
+                  <input id="input-branch" type="text" value="patch-1" autocomplete="off" placeholder="fix/login-bug">
+                </div>
+                <div class="field">
+                  <label for="input-lines">Lines changed <span class="label-hint">(add + del)</span></label>
+                  <input id="input-lines" type="number" min="0" step="1" value="15">
+                </div>
+              </div>
+              <div class="field">
+                <label for="input-files">Changed files <span class="label-hint">(comma or newline separated)</span></label>
+                <input id="input-files" type="text" value=".github/workflows/pages.yml, README.md" autocomplete="off" placeholder=".github/workflows/ci.yml, src/ui/Button.tsx">
+              </div>
+            </div>
+          </form>
+
+          <div class="tester-output" aria-live="polite" id="tester-output">
+            <div class="output-top">
+              <h3>Matched labels</h3>
+              <span class="output-count" id="output-count">0 labels</span>
+            </div>
+            <div class="output-chips" id="output-chips"></div>
+            <div class="output-trace-wrap">
+              <h4>Rule trace</h4>
+              <ul class="output-trace" id="output-trace"></ul>
+            </div>
+            <p class="output-note" id="output-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="taxonomy">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Default registry</p>
+          <h2>All 28 labels, ready out of the box.</h2>
+          <p class="section-lead">
+            Every color, description, category exclusivity rule, and legacy alias lives in
+            <code>config/labels.yml</code>. Edit one file to roll changes across every repo.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter labels by category" id="taxonomy-filters">
+          <button type="button" role="tab" aria-selected="true" class="filter-btn is-active" data-category="all" id="filter-all">All <span class="count">28</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="type" id="filter-type">type:* <span class="count">8</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="priority" id="filter-priority">priority:* <span class="count">4</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="status" id="filter-status">status:* <span class="count">5</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="area" id="filter-area">area:* <span class="count">6</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="size" id="filter-size">size:* <span class="count">5</span></button>
+        </div>
+
+        <p class="category-summary" id="category-summary"></p>
+
+        <div class="taxonomy-grid" id="taxonomy-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Quick start</p>
+          <h2>Running across your repos in 2 minutes.</h2>
+          <p class="section-lead">
+            Keep your fork public for unlimited free GitHub Actions minutes. Private repos can switch
+            the schedule cron from every 15 minutes to hourly.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <ol class="setup-steps">
+            <li>
+              <span class="setup-badge">1</span>
+              <div>
+                <h3>Fork the repository</h3>
+                <p>Copy <a href="https://github.com/sahinraj/github-label-bot">sahinraj/github-label-bot</a> under your account or organization.</p>
+              </div>
+            </li>
+            <li>
+              <span class="setup-badge">2</span>
+              <div>
+                <h3>Create a fine-grained PAT</h3>
+                <p>Grant repository permissions for <strong>Issues (Read &amp; write)</strong> and <strong>Pull requests (Read &amp; write)</strong>. Metadata read is included automatically.</p>
+              </div>
+            </li>
+            <li>
+              <span class="setup-badge">3</span>
+              <div>
+                <h3>Add <code>LABEL_BOT_TOKEN</code></h3>
+                <p>Save the token under <strong>Settings → Secrets and variables → Actions → New repository secret</strong>.</p>
+              </div>
+            </li>
+            <li>
+              <span class="setup-badge">4</span>
+              <div>
+                <h3>Preview with Dry Run, then go live</h3>
+                <p>Trigger <strong>Actions → Label Bot → Run workflow</strong> with <code>dry_run: true</code> first to inspect every create, alias migration, and prune before applying.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="code-panel">
+            <div class="code-tabs" role="tablist" aria-label="Configuration examples">
+              <button type="button" role="tab" aria-selected="true" class="code-tab is-active" data-tab="labels" id="tab-labels">labels.yml</button>
+              <button type="button" role="tab" aria-selected="false" class="code-tab" data-tab="rules" id="tab-rules">rules.yml</button>
+              <button type="button" role="tab" aria-selected="false" class="code-tab" data-tab="settings" id="tab-settings">settings.yml</button>
+              <button type="button" role="tab" aria-selected="false" class="code-tab" data-tab="instant" id="tab-instant">Instant mode</button>
+            </div>
+            <div class="code-header">
+              <span class="code-path" id="code-path">config/labels.yml</span>
+              <button type="button" class="copy-btn" id="copy-code-btn">Copy</button>
+            </div>
+            <pre class="code-block"><code id="code-content"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="security">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Security by default</p>
+          <h2>Built to run safely in a public repository.</h2>
+        </div>
+
+        <dl class="security-grid">
+          <div class="security-item">
+            <dt>Encrypted secrets, zero fork exposure</dt>
+            <dd>
+              <code>LABEL_BOT_TOKEN</code> is stored as a GitHub Actions secret and masked in logs.
+              The central workflow never triggers on <code>pull_request</code>, so outside forks cannot access it.
+            </dd>
+          </div>
+          <div class="security-item">
+            <dt>Private repositories protected</dt>
+            <dd>
+              <code>skip_private: true</code> is enabled by default so private repo names, custom labels,
+              and PR file paths never appear in public Actions logs. Even when opted in, details are redacted.
+            </dd>
+          </div>
+          <div class="security-item">
+            <dt>Least-privilege token scope</dt>
+            <dd>
+              Only <strong>Issues</strong> and <strong>Pull requests</strong> read/write permissions are needed.
+              The bot cannot push code, delete repositories, alter workflows, or read other secrets.
+            </dd>
+          </div>
+          <div class="security-item">
+            <dt>Node 24 actions &amp; strict TypeScript</dt>
+            <dd>
+              Uses <code>actions/checkout@v7</code> and <code>actions/setup-node@v7</code>, minimal runtime
+              dependencies (<code>@octokit/rest</code>, <code>minimatch</code>, <code>yaml</code>),
+              and CodeQL scanning on every merge.
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container cta-inner">
+        <div>
+          <h2>Ready to standardize every repo?</h2>
+          <p>Free, MIT-licensed, and tested across real repositories — zero hosting required.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-light" href="https://github.com/sahinraj/github-label-bot" id="cta-repo-link">Explore repository ↗</a>
+          <a class="btn btn-outline-light" href="https://github.com/sahinraj/github-label-bot/releases/tag/v1.0.0" id="cta-release-link">Release v1.0.0</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <a href="https://github.com/sahinraj">Sahin Raj</a> · <code>github-label-bot</code> v1.0.0 · MIT License
+      </p>
+      <nav aria-label="Footer links">
+        <a href="https://github.com/sahinraj/github-label-bot">Repository</a>
+        <a href="https://github.com/sahinraj/github-label-bot/releases">Releases</a>
+        <a href="https://github.com/sahinraj/github-label-bot/issues">Issues</a>
+        <a href="https://github.com/sahinraj/github-label-bot/blob/main/config/labels.yml">labels.yml</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
