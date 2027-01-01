@@ -1,6 +1,6 @@
 {
   "name": "github-label-bot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-cloud, zero-LLM, GitHub-native bot that enforces consistent labels across all repositories and deterministically auto-labels open issues and PRs.",
   "license": "MIT",
   "type": "module",
