@@ -116,6 +116,13 @@ LABEL_BOT_TOKEN=ghp_... node dist/src/cli.js --repo owner/repo --issue 42 --dry-
 LABEL_BOT_TOKEN=ghp_... node dist/src/cli.js --sync-only --no-prune --dry-run
 ```
 
+## Security Notes
+
+- `LABEL_BOT_TOKEN` is stored as an encrypted GitHub Actions secret and never exposed to fork PRs (`label-bot.yml` does not trigger on `pull_request`).
+- `skip_private: true` is enabled by default so private repo names, custom label names, and PR file paths are never exposed in public Actions logs. If you opt in to private repos (`skip_private: false`), detailed per-repo log lines are automatically redacted.
+- Scope your fine-grained PAT strictly to **Issues (Read & write)** and **Pull requests (Read & write)**, and rotate it on expiration.
+- Keep `main` protected if you add collaborators, since code merged to `main` runs with `LABEL_BOT_TOKEN`.
+
 ---
 
 ## License

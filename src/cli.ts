@@ -117,8 +117,12 @@ async function processRepo(params: {
     skippedIssues: 0,
   };
   const prefix = dryRun ? "[DRY-RUN] " : "";
+  const redact = repo.private;
+  const log = (message: string) => {
+    if (!redact) console.log(message);
+  };
 
-  console.log(`\n=== ${prefix}${repo.fullName} ===`);
+  console.log(`\n=== ${prefix}${redact ? "[private repository]" : repo.fullName} ===`);
 
   // 1. Sync repository label definitions (create -> update -> migrate aliases -> prune).
   const existingLabels = await listRepoLabels(octokit, repo.owner, repo.repo);
@@ -128,7 +132,7 @@ async function processRepo(params: {
   });
 
   for (const lbl of syncPlan.create) {
-    console.log(`  + create label "${lbl.name}" (#${lbl.color})`);
+    log(`  + create label "${lbl.name}" (#${lbl.color})`);
     if (!dryRun) {
       try {
         await octokit.issues.createLabel({
@@ -146,7 +150,7 @@ async function processRepo(params: {
   }
 
   for (const upd of syncPlan.update) {
-    console.log(`  ~ update label "${upd.currentName}": ${upd.changes.join(", ")}`);
+    log(`  ~ update label "${upd.currentName}": ${upd.changes.join(", ")}`);
     if (!dryRun) {
       await octokit.issues.updateLabel({
         owner: repo.owner,
@@ -162,7 +166,7 @@ async function processRepo(params: {
 
   for (const mig of syncPlan.migrate) {
     const affected = await listIssuesWithLabel(octokit, repo.owner, repo.repo, mig.aliasName);
-    console.log(
+    log(
       `  ↪ migrate alias "${mig.aliasName}" -> "${mig.targetName}" (${affected.length} issue(s)/PR(s))`
     );
     if (!dryRun) {
@@ -184,7 +188,7 @@ async function processRepo(params: {
   }
 
   for (const name of syncPlan.delete) {
-    console.log(`  - prune unknown label "${name}"`);
+    log(`  - prune unknown label "${name}"`);
     if (!dryRun) {
       try {
         await octokit.issues.deleteLabel({
@@ -200,6 +204,11 @@ async function processRepo(params: {
   }
 
   if (syncOnly || !config.settings.enable_auto_labeling) {
+    if (redact) {
+      console.log(
+        `  [redacted] ${stats.created} created, ${stats.updated} updated, ${stats.migrated} migrated, ${stats.deleted} pruned.`
+      );
+    }
     return stats;
   }
 
@@ -242,7 +251,7 @@ async function processRepo(params: {
       const details = plan.add
         .map((l) => `${l} (${match.reasons[l] ?? "rule"})`)
         .join(", ");
-      console.log(`  #${issue.number} (${kind}) +add: ${details}`);
+      log(`  #${issue.number} (${kind}) +add: ${details}`);
       if (!dryRun) {
         await octokit.issues.addLabels({
           owner: repo.owner,
@@ -255,7 +264,7 @@ async function processRepo(params: {
     }
 
     if (plan.remove.length > 0) {
-      console.log(`  #${issue.number} (${kind}) -remove: ${plan.remove.join(", ")}`);
+      log(`  #${issue.number} (${kind}) -remove: ${plan.remove.join(", ")}`);
       if (!dryRun) {
         for (const labelName of plan.remove) {
           try {
@@ -274,15 +283,22 @@ async function processRepo(params: {
     }
 
     if (plan.skippedHumanOverrides.length > 0) {
-      console.log(
+      log(
         `  #${issue.number} (${kind}) skipped (human removed): ${plan.skippedHumanOverrides.join(", ")}`
       );
     }
     if (plan.skippedHumanExclusive.length > 0) {
-      console.log(
+      log(
         `  #${issue.number} (${kind}) skipped (existing exclusive): ${plan.skippedHumanExclusive.join(", ")}`
       );
     }
+  }
+
+  if (redact) {
+    console.log(
+      `  [redacted] ${stats.created} created, ${stats.updated} updated, ${stats.migrated} migrated, ` +
+        `${stats.deleted} pruned, ${stats.labeled} labels added, ${stats.removedFromIssues} removed.`
+    );
   }
 
   return stats;
@@ -369,7 +385,8 @@ async function main(): Promise<void> {
       totals.removedFromIssues += s.removedFromIssues;
       totals.skippedIssues += s.skippedIssues;
     } catch (err) {
-      console.error(`Error processing ${repo.fullName}:`, err instanceof Error ? err.message : err);
+      const label = repo.private ? "[private repository]" : repo.fullName;
+      console.error(`Error processing ${label}:`, err instanceof Error ? err.message : err);
       process.exitCode = 1;
     }
   }

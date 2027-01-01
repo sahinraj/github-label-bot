@@ -12,7 +12,9 @@ orgs: []
 # Repository filters.
 skip_archived: true
 skip_forks: true
-skip_private: false
+# Recommended true when running in a public repo so private repo names,
+# label names, and PR file paths never appear in public Actions logs.
+skip_private: true
 
 # Glob patterns ("owner/repo" or "repo") to exclude from both label sync and auto-labeling.
 exclude:
