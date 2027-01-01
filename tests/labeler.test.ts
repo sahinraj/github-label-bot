@@ -108,7 +108,7 @@ describe("planIssueLabels", () => {
       authenticatedIsBot: false,
     });
 
-    assert.deepEqual(plan.add, ["size:l"]);
+    assert.deepEqual(plan.add, ["risk:high", "size:l"]);
     assert.deepEqual(plan.remove, ["size:s"]);
     assert.deepEqual(plan.skippedHumanExclusive, ["type:feat"]);
   });

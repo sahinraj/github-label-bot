@@ -64,4 +64,29 @@ describe("planLabelSync", () => {
     assert.equal(plan.migrate[0]?.aliasName, "bug");
     assert.equal(plan.migrate[0]?.targetName, "type:bug");
   });
+
+  it("migrates legacy status:ready and unstyled risk/status aliases cleanly", () => {
+    const existing = [
+      { name: "status:ready", color: "0e8a16", description: "Old name" },
+      { name: "merge-risk:high", color: "ededed", description: "" },
+      { name: "needs-review:HIGH", color: "ffa500", description: "" },
+      { name: "requires-submitter-fixes", color: "d93f0b", description: "" },
+    ];
+
+    const plan = planLabelSync(existing, config.labels, {
+      pruneUnknown: true,
+      migrateAliases: true,
+    });
+
+    assert.deepEqual(
+      plan.migrate.sort((a, b) => a.aliasName.localeCompare(b.aliasName)),
+      [
+        { aliasName: "merge-risk:high", targetName: "risk:high" },
+        { aliasName: "needs-review:HIGH", targetName: "risk:high" },
+        { aliasName: "requires-submitter-fixes", targetName: "status:needs-fixes" },
+        { aliasName: "status:ready", targetName: "status:ready-for-review" },
+      ]
+    );
+    assert.equal(plan.delete.length, 4);
+  });
 });

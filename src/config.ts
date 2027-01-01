@@ -24,6 +24,7 @@ export interface LabelsConfig {
 export interface SizeRule {
   label: string;
   max_lines: number | null;
+  risk_label?: string;
 }
 
 export interface TitlePrefixRule {
@@ -194,7 +195,10 @@ export function validateConfig(labelsRaw: LabelsConfig, rulesRaw: RulesConfig, s
   };
 
   const size = Array.isArray(rulesRaw.size) ? rulesRaw.size : [];
-  for (const rule of size) ensureLabelsExist([rule.label], "size");
+  for (const rule of size) {
+    ensureLabelsExist([rule.label], "size");
+    if (rule.risk_label) ensureLabelsExist([rule.risk_label], "size.risk_label");
+  }
 
   const title_prefixes = Array.isArray(rulesRaw.title_prefixes) ? rulesRaw.title_prefixes : [];
   for (const rule of title_prefixes) ensureLabelsExist(rule.labels, `title_prefixes:${rule.pattern}`);

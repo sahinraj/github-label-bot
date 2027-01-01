@@ -57,12 +57,16 @@ export function matchLabels(
 
   // 1. PR size label (always computed independently for PRs).
   let sizeLabel: string | null = null;
+  let sizeRiskFallback: { label: string; totalLines: number } | null = null;
   if (input.isPullRequest && typeof input.additions === "number" && typeof input.deletions === "number") {
     const totalLines = input.additions + input.deletions;
     for (const rule of rules.size) {
       if (rule.max_lines === null || totalLines <= rule.max_lines) {
         sizeLabel = canonicalByLower.get(rule.label.toLowerCase()) ?? rule.label;
         recordMatch(sizeLabel, `diff size: ${totalLines} lines`);
+        if (rule.risk_label) {
+          sizeRiskFallback = { label: rule.risk_label, totalLines };
+        }
         break;
       }
     }
@@ -142,16 +146,30 @@ export function matchLabels(
     }
   }
 
-  // Collect matched non-size labels.
-  const nonSizeMatches = [
-    ...Array.from(chosenExclusive.values()).filter((l) => l !== sizeLabel),
+  // 7. Size-based risk fallback (lowest precedence — never overrides security/CI/infra/docs rules).
+  let usedSizeRiskFallback = false;
+  if (sizeRiskFallback && !chosenExclusive.has("risk")) {
+    recordMatch(
+      sizeRiskFallback.label,
+      `diff size risk: ${sizeRiskFallback.totalLines} lines`
+    );
+    usedSizeRiskFallback = true;
+  }
+
+  // Collect matched content labels (exclude size:* and automatic size-derived risk:* fallback).
+  const sizeRiskLabel = usedSizeRiskFallback ? sizeRiskFallback?.label : null;
+  const contentMatches = [
+    ...Array.from(chosenExclusive.values()).filter((l) => l !== sizeLabel && l !== sizeRiskLabel),
     ...Array.from(multiLabels),
   ];
 
-  // Fallback only if nothing meaningful matched AND item has no non-size labels yet.
+  // Fallback only if nothing meaningful matched AND item has no existing content labels.
   let usedFallback = false;
-  const hasExistingNonSize = input.existingLabels.some((lbl) => getCategory(lbl) !== "size");
-  if (nonSizeMatches.length === 0 && !hasExistingNonSize && rules.fallback_labels.length > 0) {
+  const hasExistingContent = input.existingLabels.some((lbl) => {
+    const cat = getCategory(lbl);
+    return cat !== "size" && cat !== "risk";
+  });
+  if (contentMatches.length === 0 && !hasExistingContent && rules.fallback_labels.length > 0) {
     usedFallback = true;
     for (const fb of rules.fallback_labels) {
       recordMatch(fb, "fallback (no rule matched)");

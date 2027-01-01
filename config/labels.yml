@@ -1,7 +1,7 @@
 # Master label registry — single source of truth across all repositories.
-# Add, rename, or update labels here and the bot syncs them everywhere.
-# Colors are 6-character hex strings (leading '#' is optional).
-# Aliases map legacy/default GitHub labels onto canonical names BEFORE pruning.
+# Strict lowercase `category:value` schema with curated high-contrast colors
+# and a clear description on every label (zero default gray bot-created drift).
+# Aliases migrate legacy/default GitHub labels onto canonical names BEFORE pruning.
 
 version: 1
 
@@ -12,9 +12,12 @@ categories:
   priority:
     exclusive: true # single-select per issue/PR
     description: "Urgency level"
+  risk:
+    exclusive: true # single-select per issue/PR
+    description: "Merge and review risk level"
   status:
     exclusive: false # multi-select allowed
-    description: "Current workflow state"
+    description: "Action-oriented workflow state"
   area:
     exclusive: false # multi-select allowed
     description: "System component or surface touched"
@@ -24,41 +27,41 @@ categories:
     description: "Pull request diff size"
 
 labels:
-  # --- type:* (single-select) ---
+  # --- type:* (single-select, jewel/primary palette) ---
   - name: "type:bug"
     color: "D73A4A"
     description: "Something isn't working as expected"
     aliases: ["bug", "defect", "regression"]
   - name: "type:feat"
-    color: "0E8A16"
+    color: "1A7F37"
     description: "New feature or enhancement"
     aliases: ["enhancement", "feature", "feat"]
   - name: "type:docs"
-    color: "0075CA"
+    color: "0969DA"
     description: "Documentation improvements or additions"
     aliases: ["documentation", "docs"]
   - name: "type:chore"
-    color: "BFD4F2"
+    color: "6E7781"
     description: "Maintenance, dependencies, or routine housekeeping"
     aliases: ["chore", "maintenance"]
   - name: "type:refactor"
-    color: "5319E7"
+    color: "8250DF"
     description: "Code restructuring without behavior change"
     aliases: ["refactor", "cleanup"]
   - name: "type:perf"
-    color: "FBCA04"
+    color: "BF8700"
     description: "Performance improvement or optimization"
     aliases: ["performance", "perf"]
   - name: "type:security"
-    color: "B60205"
+    color: "A40E26"
     description: "Security vulnerability, hardening, or audit"
     aliases: ["security", "vulnerability"]
   - name: "type:test"
-    color: "1D76DB"
+    color: "0A7C86"
     description: "Tests, fixtures, or testing infrastructure"
     aliases: ["test", "tests", "testing"]
 
-  # --- priority:* (single-select) ---
+  # --- priority:* (single-select, heat scale) ---
   - name: "priority:p0-critical"
     color: "B60205"
     description: "Critical outage, data loss, or urgent blocker"
@@ -68,51 +71,77 @@ labels:
     description: "High priority — address soon"
     aliases: ["p1", "high priority", "sev1"]
   - name: "priority:p2-medium"
-    color: "FBCA04"
+    color: "E3B341"
     description: "Normal priority"
     aliases: ["p2", "medium priority", "sev2"]
   - name: "priority:p3-low"
-    color: "C2E0C6"
+    color: "2DA44E"
     description: "Low priority / nice to have"
     aliases: ["p3", "low priority", "sev3"]
 
-  # --- status:* (multi-select) ---
+  # --- risk:* (single-select, traffic-light review risk) ---
+  - name: "risk:high"
+    color: "CF222E"
+    description: "High merge risk — security, CI/infra, or large diff"
+    aliases: ["merge-risk:high", "needs-review:HIGH"]
+  - name: "risk:medium"
+    color: "BC4C00"
+    description: "Medium merge risk — API, deps, or moderate diff"
+    aliases: ["merge-risk:medium", "needs-review:MEDIUM"]
+  - name: "risk:low"
+    color: "1F883D"
+    description: "Low merge risk — docs, tests, or small diff"
+    aliases: ["merge-risk:low"]
+
+  # --- status:* (multi-select, action-oriented workflow states) ---
   - name: "status:needs-triage"
-    color: "EDEDED"
-    description: "Needs review and classification"
+    color: "FBCA04"
+    description: "Needs initial review and classification"
     aliases: ["needs-triage", "triage", "question"]
+  - name: "status:ready-for-review"
+    color: "0E8A16"
+    description: "Scoped and ready for maintainer review"
+    aliases: ["status:ready", "ready", "ready-for-review", "good first issue", "help wanted"]
+  - name: "status:needs-fixes"
+    color: "D93F0B"
+    description: "Author changes required before review can proceed"
+    aliases: ["requires-submitter-fixes", "needs-fix", "changes-requested"]
+  - name: "status:needs-reviewer"
+    color: "006B75"
+    description: "Waiting on an assigned reviewer"
+    aliases: ["needs-reviewer"]
   - name: "status:blocked"
-    color: "E99695"
+    color: "9A1B41"
     description: "Blocked by another issue, PR, or external dependency"
     aliases: ["blocked"]
-  - name: "status:ready"
-    color: "0E8A16"
-    description: "Scoped and ready to work on"
-    aliases: ["ready", "good first issue", "help wanted"]
+  - name: "status:approved"
+    color: "0969DA"
+    description: "Approved by a maintainer and ready to merge"
+    aliases: ["approved"]
   - name: "status:wontfix"
-    color: "FFFFFF"
+    color: "57606A"
     description: "This will not be worked on"
     aliases: ["wontfix", "invalid"]
   - name: "status:duplicate"
-    color: "CFD3D7"
+    color: "8C959F"
     description: "Duplicate of an existing issue or PR"
-    aliases: ["duplicate"]
+    aliases: ["duplicate", "duplicate-review"]
 
-  # --- area:* (multi-select) ---
+  # --- area:* (multi-select, distinct high-contrast surface tags) ---
   - name: "area:ci"
     color: "006B75"
     description: "CI/CD workflows, GitHub Actions, and automation"
-    aliases: ["ci", "github-actions"]
+    aliases: ["ci", "github-actions", "workflow"]
   - name: "area:deps"
-    color: "0366D6"
+    color: "0550AE"
     description: "Package dependencies and lockfiles"
     aliases: ["dependencies", "deps"]
   - name: "area:infra"
-    color: "5319E7"
+    color: "6639BA"
     description: "Infrastructure, containers, and deployment config"
     aliases: ["infra", "docker", "devops"]
   - name: "area:docs"
-    color: "C5DEF5"
+    color: "0969DA"
     description: "Docs site, guides, and README files"
     aliases: []
   - name: "area:api"
@@ -120,13 +149,17 @@ labels:
     description: "Backend, endpoints, schemas, and data layer"
     aliases: ["api", "backend"]
   - name: "area:ui"
-    color: "D4C5F9"
+    color: "BF3989"
     description: "Frontend, components, styles, and UX"
     aliases: ["ui", "frontend"]
+  - name: "area:security"
+    color: "A40E26"
+    description: "Auth, permissions, cryptography, and secrets handling"
+    aliases: []
 
-  # --- size:* (single-select, PR diff lines added + deleted) ---
+  # --- size:* (single-select, smooth cool-to-hot PR diff spectrum) ---
   - name: "size:xs"
-    color: "C2E0C6"
+    color: "2DA44E"
     description: "Pull request with <= 10 lines changed"
     aliases: []
   - name: "size:s"
@@ -134,14 +167,14 @@ labels:
     description: "Pull request with 11–50 lines changed"
     aliases: []
   - name: "size:m"
-    color: "FBCA04"
+    color: "F2CC60"
     description: "Pull request with 51–200 lines changed"
     aliases: []
   - name: "size:l"
-    color: "D93F0B"
+    color: "E16F24"
     description: "Pull request with 201–500 lines changed"
     aliases: []
   - name: "size:xl"
-    color: "B60205"
+    color: "CF222E"
     description: "Pull request with > 500 lines changed"
     aliases: []

@@ -79,24 +79,28 @@ jobs:
 
 ## Default Label Taxonomy
 
+35 lowercase `category:value` labels with distinct, high-contrast colors and descriptions on every label:
+
 | Category | Mode | Labels |
 | --- | --- | --- |
 | `type:*` | single-select | `bug`, `feat`, `docs`, `chore`, `refactor`, `perf`, `security`, `test` |
 | `priority:*` | single-select | `p0-critical`, `p1-high`, `p2-medium`, `p3-low` |
-| `status:*` | multi-select | `needs-triage`, `blocked`, `ready`, `wontfix`, `duplicate` |
-| `area:*` | multi-select | `ci`, `deps`, `infra`, `docs`, `api`, `ui` |
+| `risk:*` | single-select | `high`, `medium`, `low` |
+| `status:*` | multi-select | `needs-triage`, `ready-for-review`, `needs-fixes`, `needs-reviewer`, `blocked`, `approved`, `wontfix`, `duplicate` |
+| `area:*` | multi-select | `ci`, `deps`, `infra`, `docs`, `api`, `ui`, `security` |
 | `size:*` | single-select (always recomputed) | `xs` (≤10), `s` (≤50), `m` (≤200), `l` (≤500), `xl` (>500) |
 
 ### Rule Precedence (for single-select categories)
 
-When multiple rules match an exclusive category like `type:*` or `priority:*`, the highest-precedence match wins:
+When multiple rules match an exclusive category like `type:*`, `priority:*`, or `risk:*`, the highest-precedence match wins:
 
 1. `title_prefixes` (e.g. `fix: ...`)
 2. `branch_prefixes` (e.g. `feat/...`)
 3. `authors` (e.g. `dependabot[bot]`)
 4. `keywords` in **title**
 5. `keywords` in **body**
-6. `paths` (PR changed files)
+6. `paths` (PR changed files — e.g. `.github/**` sets `risk:high`)
+7. `size` `risk_label` fallback (lowest — applies `risk:*` from diff size only if no explicit risk rule matched)
 
 Multi-select categories (`area:*`, `status:*`) collect matches from all sources.
 
