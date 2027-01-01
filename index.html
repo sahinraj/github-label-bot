@@ -61,8 +61,8 @@
           </div>
           <dl class="hero-facts">
             <div>
-              <dt>28 labels</dt>
-              <dd>5 structured categories</dd>
+              <dt>35 labels</dt>
+              <dd>6 structured categories</dd>
             </div>
             <div>
               <dt>0 API keys</dt>
@@ -103,6 +103,10 @@
                   <span class="artifact-reason">path <code>.github/**</code></span>
                 </li>
                 <li>
+                  <span class="label-chip" style="--chip-bg:#cf222e;--chip-fg:#ffffff;">risk:high</span>
+                  <span class="artifact-reason">CI path overrides diff size</span>
+                </li>
+                <li>
                   <span class="label-chip" style="--chip-bg:#7ee787;--chip-fg:#14282e;">size:s</span>
                   <span class="artifact-reason">diff <code>15 lines</code></span>
                 </li>
@@ -111,7 +115,7 @@
           </div>
           <p class="artifact-caption">
             <code>title_prefixes</code> outranks <code>paths</code> for single-select <code>type:*</code>,
-            while multi-select <code>area:*</code> still attaches <code>area:ci</code>.
+            while <code>.github/**</code> marks <code>risk:high</code> even on a small 15-line PR.
           </p>
         </aside>
       </div>
@@ -167,6 +171,7 @@
             <li>title keyword</li>
             <li>body keyword</li>
             <li>file path</li>
+            <li>size risk fallback</li>
           </ol>
         </div>
       </div>
@@ -254,7 +259,7 @@
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Default registry</p>
-          <h2>All 28 labels, ready out of the box.</h2>
+          <h2>All 35 labels, ready out of the box.</h2>
           <p class="section-lead">
             Every color, description, category exclusivity rule, and legacy alias lives in
             <code>config/labels.yml</code>. Edit one file to roll changes across every repo.
@@ -262,11 +267,12 @@
         </div>
 
         <div class="filter-bar" role="tablist" aria-label="Filter labels by category" id="taxonomy-filters">
-          <button type="button" role="tab" aria-selected="true" class="filter-btn is-active" data-category="all" id="filter-all">All <span class="count">28</span></button>
+          <button type="button" role="tab" aria-selected="true" class="filter-btn is-active" data-category="all" id="filter-all">All <span class="count">35</span></button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="type" id="filter-type">type:* <span class="count">8</span></button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="priority" id="filter-priority">priority:* <span class="count">4</span></button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="status" id="filter-status">status:* <span class="count">5</span></button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="area" id="filter-area">area:* <span class="count">6</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="risk" id="filter-risk">risk:* <span class="count">3</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="status" id="filter-status">status:* <span class="count">8</span></button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="area" id="filter-area">area:* <span class="count">7</span></button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-category="size" id="filter-size">size:* <span class="count">5</span></button>
         </div>
 

@@ -5,112 +5,125 @@
   const CATEGORIES = {
     type: { exclusive: true, description: "Kind of work or report (single-select per issue/PR)." },
     priority: { exclusive: true, description: "Urgency level (single-select per issue/PR)." },
-    status: { exclusive: false, description: "Current workflow state (multi-select allowed)." },
+    risk: { exclusive: true, description: "Merge and review risk level (single-select per issue/PR)." },
+    status: { exclusive: false, description: "Action-oriented workflow state (multi-select allowed)." },
     area: { exclusive: false, description: "System component or surface touched (multi-select allowed)." },
     size: { exclusive: true, alwaysRecompute: true, description: "Pull request diff size — lines added + deleted (always recomputed)." },
   };
 
   const LABELS = [
     { name: "type:bug", color: "D73A4A", description: "Something isn't working as expected", aliases: ["bug", "defect", "regression"] },
-    { name: "type:feat", color: "0E8A16", description: "New feature or enhancement", aliases: ["enhancement", "feature", "feat"] },
-    { name: "type:docs", color: "0075CA", description: "Documentation improvements or additions", aliases: ["documentation", "docs"] },
-    { name: "type:chore", color: "BFD4F2", description: "Maintenance, dependencies, or routine housekeeping", aliases: ["chore", "maintenance"] },
-    { name: "type:refactor", color: "5319E7", description: "Code restructuring without behavior change", aliases: ["refactor", "cleanup"] },
-    { name: "type:perf", color: "FBCA04", description: "Performance improvement or optimization", aliases: ["performance", "perf"] },
-    { name: "type:security", color: "B60205", description: "Security vulnerability, hardening, or audit", aliases: ["security", "vulnerability"] },
-    { name: "type:test", color: "1D76DB", description: "Tests, fixtures, or testing infrastructure", aliases: ["test", "tests", "testing"] },
+    { name: "type:feat", color: "1A7F37", description: "New feature or enhancement", aliases: ["enhancement", "feature", "feat"] },
+    { name: "type:docs", color: "0969DA", description: "Documentation improvements or additions", aliases: ["documentation", "docs"] },
+    { name: "type:chore", color: "6E7781", description: "Maintenance, dependencies, or routine housekeeping", aliases: ["chore", "maintenance"] },
+    { name: "type:refactor", color: "8250DF", description: "Code restructuring without behavior change", aliases: ["refactor", "cleanup"] },
+    { name: "type:perf", color: "BF8700", description: "Performance improvement or optimization", aliases: ["performance", "perf"] },
+    { name: "type:security", color: "A40E26", description: "Security vulnerability, hardening, or audit", aliases: ["security", "vulnerability"] },
+    { name: "type:test", color: "0A7C86", description: "Tests, fixtures, or testing infrastructure", aliases: ["test", "tests", "testing"] },
 
     { name: "priority:p0-critical", color: "B60205", description: "Critical outage, data loss, or urgent blocker", aliases: ["p0", "critical", "sev0"] },
     { name: "priority:p1-high", color: "D93F0B", description: "High priority — address soon", aliases: ["p1", "high priority", "sev1"] },
-    { name: "priority:p2-medium", color: "FBCA04", description: "Normal priority", aliases: ["p2", "medium priority", "sev2"] },
-    { name: "priority:p3-low", color: "C2E0C6", description: "Low priority / nice to have", aliases: ["p3", "low priority", "sev3"] },
+    { name: "priority:p2-medium", color: "E3B341", description: "Normal priority", aliases: ["p2", "medium priority", "sev2"] },
+    { name: "priority:p3-low", color: "2DA44E", description: "Low priority / nice to have", aliases: ["p3", "low priority", "sev3"] },
 
-    { name: "status:needs-triage", color: "EDEDED", description: "Needs review and classification", aliases: ["needs-triage", "triage", "question"] },
-    { name: "status:blocked", color: "E99695", description: "Blocked by another issue, PR, or external dependency", aliases: ["blocked"] },
-    { name: "status:ready", color: "0E8A16", description: "Scoped and ready to work on", aliases: ["ready", "good first issue", "help wanted"] },
-    { name: "status:wontfix", color: "FFFFFF", description: "This will not be worked on", aliases: ["wontfix", "invalid"] },
-    { name: "status:duplicate", color: "CFD3D7", description: "Duplicate of an existing issue or PR", aliases: ["duplicate"] },
+    { name: "risk:high", color: "CF222E", description: "High merge risk — security, CI/infra, or large diff", aliases: ["merge-risk:high", "needs-review:HIGH"] },
+    { name: "risk:medium", color: "BC4C00", description: "Medium merge risk — API, deps, or moderate diff", aliases: ["merge-risk:medium", "needs-review:MEDIUM"] },
+    { name: "risk:low", color: "1F883D", description: "Low merge risk — docs, tests, or small diff", aliases: ["merge-risk:low"] },
 
-    { name: "area:ci", color: "006B75", description: "CI/CD workflows, GitHub Actions, and automation", aliases: ["ci", "github-actions"] },
-    { name: "area:deps", color: "0366D6", description: "Package dependencies and lockfiles", aliases: ["dependencies", "deps"] },
-    { name: "area:infra", color: "5319E7", description: "Infrastructure, containers, and deployment config", aliases: ["infra", "docker", "devops"] },
-    { name: "area:docs", color: "C5DEF5", description: "Docs site, guides, and README files", aliases: [] },
+    { name: "status:needs-triage", color: "FBCA04", description: "Needs initial review and classification", aliases: ["needs-triage", "triage", "question"] },
+    { name: "status:ready-for-review", color: "0E8A16", description: "Scoped and ready for maintainer review", aliases: ["status:ready", "ready", "ready-for-review", "good first issue", "help wanted"] },
+    { name: "status:needs-fixes", color: "D93F0B", description: "Author changes required before review can proceed", aliases: ["requires-submitter-fixes", "needs-fix", "changes-requested"] },
+    { name: "status:needs-reviewer", color: "006B75", description: "Waiting on an assigned reviewer", aliases: ["needs-reviewer"] },
+    { name: "status:blocked", color: "9A1B41", description: "Blocked by another issue, PR, or external dependency", aliases: ["blocked"] },
+    { name: "status:approved", color: "0969DA", description: "Approved by a maintainer and ready to merge", aliases: ["approved"] },
+    { name: "status:wontfix", color: "57606A", description: "This will not be worked on", aliases: ["wontfix", "invalid"] },
+    { name: "status:duplicate", color: "8C959F", description: "Duplicate of an existing issue or PR", aliases: ["duplicate", "duplicate-review"] },
+
+    { name: "area:ci", color: "006B75", description: "CI/CD workflows, GitHub Actions, and automation", aliases: ["ci", "github-actions", "workflow"] },
+    { name: "area:deps", color: "0550AE", description: "Package dependencies and lockfiles", aliases: ["dependencies", "deps"] },
+    { name: "area:infra", color: "6639BA", description: "Infrastructure, containers, and deployment config", aliases: ["infra", "docker", "devops"] },
+    { name: "area:docs", color: "0969DA", description: "Docs site, guides, and README files", aliases: [] },
     { name: "area:api", color: "1D76DB", description: "Backend, endpoints, schemas, and data layer", aliases: ["api", "backend"] },
-    { name: "area:ui", color: "D4C5F9", description: "Frontend, components, styles, and UX", aliases: ["ui", "frontend"] },
+    { name: "area:ui", color: "BF3989", description: "Frontend, components, styles, and UX", aliases: ["ui", "frontend"] },
+    { name: "area:security", color: "A40E26", description: "Auth, permissions, cryptography, and secrets handling", aliases: [] },
 
-    { name: "size:xs", color: "C2E0C6", description: "Pull request with <= 10 lines changed", aliases: [] },
+    { name: "size:xs", color: "2DA44E", description: "Pull request with <= 10 lines changed", aliases: [] },
     { name: "size:s", color: "7EE787", description: "Pull request with 11–50 lines changed", aliases: [] },
-    { name: "size:m", color: "FBCA04", description: "Pull request with 51–200 lines changed", aliases: [] },
-    { name: "size:l", color: "D93F0B", description: "Pull request with 201–500 lines changed", aliases: [] },
-    { name: "size:xl", color: "B60205", description: "Pull request with > 500 lines changed", aliases: [] },
+    { name: "size:m", color: "F2CC60", description: "Pull request with 51–200 lines changed", aliases: [] },
+    { name: "size:l", color: "E16F24", description: "Pull request with 201–500 lines changed", aliases: [] },
+    { name: "size:xl", color: "CF222E", description: "Pull request with > 500 lines changed", aliases: [] },
   ];
 
   // Mirrors config/rules.yml exactly.
   const RULES = {
     size: [
-      { label: "size:xs", maxLines: 10 },
-      { label: "size:s", maxLines: 50 },
-      { label: "size:m", maxLines: 200 },
-      { label: "size:l", maxLines: 500 },
-      { label: "size:xl", maxLines: null },
+      { label: "size:xs", maxLines: 10, riskLabel: "risk:low" },
+      { label: "size:s", maxLines: 50, riskLabel: "risk:low" },
+      { label: "size:m", maxLines: 200, riskLabel: "risk:medium" },
+      { label: "size:l", maxLines: 500, riskLabel: "risk:high" },
+      { label: "size:xl", maxLines: null, riskLabel: "risk:high" },
     ],
     titlePrefixes: [
       { pattern: "^fix(\\([^)]+\\))?!?:", labels: ["type:bug"] },
       { pattern: "^feat(\\([^)]+\\))?!?:", labels: ["type:feat"] },
-      { pattern: "^docs(\\([^)]+\\))?!?:", labels: ["type:docs", "area:docs"] },
+      { pattern: "^docs(\\([^)]+\\))?!?:", labels: ["type:docs", "area:docs", "risk:low"] },
       { pattern: "^chore(\\([^)]+\\))?!?:", labels: ["type:chore"] },
       { pattern: "^refactor(\\([^)]+\\))?!?:", labels: ["type:refactor"] },
       { pattern: "^perf(\\([^)]+\\))?!?:", labels: ["type:perf"] },
-      { pattern: "^test(\\([^)]+\\))?!?:", labels: ["type:test"] },
-      { pattern: "^ci(\\([^)]+\\))?!?:", labels: ["type:chore", "area:ci"] },
+      { pattern: "^test(\\([^)]+\\))?!?:", labels: ["type:test", "risk:low"] },
+      { pattern: "^ci(\\([^)]+\\))?!?:", labels: ["type:chore", "area:ci", "risk:high"] },
       { pattern: "^build(\\([^)]+\\))?!?:", labels: ["type:chore"] },
-      { pattern: "^(sec|security)(\\([^)]+\\))?!?:", labels: ["type:security"] },
+      { pattern: "^(sec|security)(\\([^)]+\\))?!?:", labels: ["type:security", "area:security", "risk:high"] },
     ],
     branchPrefixes: [
       { prefix: "fix/", labels: ["type:bug"] },
       { prefix: "bugfix/", labels: ["type:bug"] },
-      { prefix: "hotfix/", labels: ["type:bug", "priority:p1-high"] },
+      { prefix: "hotfix/", labels: ["type:bug", "priority:p1-high", "risk:high"] },
       { prefix: "feat/", labels: ["type:feat"] },
       { prefix: "feature/", labels: ["type:feat"] },
-      { prefix: "docs/", labels: ["type:docs", "area:docs"] },
+      { prefix: "docs/", labels: ["type:docs", "area:docs", "risk:low"] },
       { prefix: "chore/", labels: ["type:chore"] },
       { prefix: "refactor/", labels: ["type:refactor"] },
       { prefix: "perf/", labels: ["type:perf"] },
-      { prefix: "test/", labels: ["type:test"] },
-      { prefix: "ci/", labels: ["area:ci", "type:chore"] },
-      { prefix: "security/", labels: ["type:security"] },
-      { prefix: "dependabot/", labels: ["type:chore", "area:deps"] },
-      { prefix: "renovate/", labels: ["type:chore", "area:deps"] },
+      { prefix: "test/", labels: ["type:test", "risk:low"] },
+      { prefix: "ci/", labels: ["area:ci", "type:chore", "risk:high"] },
+      { prefix: "security/", labels: ["type:security", "area:security", "risk:high"] },
+      { prefix: "dependabot/", labels: ["type:chore", "area:deps", "risk:medium"] },
+      { prefix: "renovate/", labels: ["type:chore", "area:deps", "risk:medium"] },
     ],
     authors: [
-      { login: "dependabot[bot]", labels: ["type:chore", "area:deps"] },
-      { login: "dependabot-preview[bot]", labels: ["type:chore", "area:deps"] },
-      { login: "renovate[bot]", labels: ["type:chore", "area:deps"] },
+      { login: "dependabot[bot]", labels: ["type:chore", "area:deps", "risk:medium"] },
+      { login: "dependabot-preview[bot]", labels: ["type:chore", "area:deps", "risk:medium"] },
+      { login: "renovate[bot]", labels: ["type:chore", "area:deps", "risk:medium"] },
       { login: "github-actions[bot]", labels: ["type:chore", "area:ci"] },
     ],
     keywords: [
-      { pattern: "\\b(security|vuln(erability)?|cve-\\d{4}-\\d+|xss|sql\\s*injection|csrf|auth\\s*bypass|secret\\s*leak)\\b", matchIn: ["title", "body"], labels: ["type:security"] },
+      { pattern: "\\b(security|vuln(erability)?|cve-\\d{4}-\\d+|xss|sql\\s*injection|csrf|auth\\s*bypass|secret\\s*leak)\\b", matchIn: ["title", "body"], labels: ["type:security", "area:security", "risk:high"] },
       { pattern: "\\b(bug|crash(es|ed|ing)?|broken|regression|exception|stack\\s*trace|fails?|failing|failure|error)\\b", matchIn: ["title"], labels: ["type:bug"] },
       { pattern: "\\b(feature|request|add\\s+support|implement|enhance(ment)?|proposal)\\b", matchIn: ["title"], labels: ["type:feat"] },
       { pattern: "\\b(perf(ormance)?|slow(ness)?|latency|memory\\s*leak|optimi[sz]e|timeout)\\b", matchIn: ["title"], labels: ["type:perf"] },
       { pattern: "\\b(refactor|clean\\s*up|tech\\s*debt|simplify|restructure)\\b", matchIn: ["title"], labels: ["type:refactor"] },
-      { pattern: "\\b(docs?|readme|typo|documentation|guide)\\b", matchIn: ["title"], labels: ["type:docs", "area:docs"] },
-      { pattern: "\\b(tests?|unit\\s*test|integration\\s*test|e2e|coverage|flaky)\\b", matchIn: ["title"], labels: ["type:test"] },
-      { pattern: "\\b(p0|sev0|critical|outage|production\\s+down|data\\s+loss|emergency)\\b", matchIn: ["title", "body"], labels: ["priority:p0-critical"] },
-      { pattern: "\\b(p1|sev1|urgent|blocker|high\\s+priority)\\b", matchIn: ["title"], labels: ["priority:p1-high"] },
+      { pattern: "\\b(docs?|readme|typo|documentation|guide)\\b", matchIn: ["title"], labels: ["type:docs", "area:docs", "risk:low"] },
+      { pattern: "\\b(tests?|unit\\s*test|integration\\s*test|e2e|coverage|flaky)\\b", matchIn: ["title"], labels: ["type:test", "risk:low"] },
+      { pattern: "\\b(p0|sev0|critical|outage|production\\s+down|data\\s+loss|emergency)\\b", matchIn: ["title", "body"], labels: ["priority:p0-critical", "risk:high"] },
+      { pattern: "\\b(p1|sev1|urgent|blocker|high\\s+priority)\\b", matchIn: ["title"], labels: ["priority:p1-high", "risk:high"] },
       { pattern: "\\b(p2|sev2|medium\\s+priority)\\b", matchIn: ["title"], labels: ["priority:p2-medium"] },
       { pattern: "\\b(p3|sev3|low\\s+priority|nice\\s+to\\s+have|minor)\\b", matchIn: ["title"], labels: ["priority:p3-low"] },
       { pattern: "\\b(blocked|waiting\\s+on|depends\\s+on)\\b", matchIn: ["title"], labels: ["status:blocked"] },
+      { pattern: "\\b(ready\\s+for\\s+review)\\b", matchIn: ["title"], labels: ["status:ready-for-review"] },
+      { pattern: "\\b(needs\\s+fix(es)?|changes\\s+requested|requires\\s+submitter\\s+fixes)\\b", matchIn: ["title"], labels: ["status:needs-fixes"] },
+      { pattern: "\\b(needs\\s+reviewer)\\b", matchIn: ["title"], labels: ["status:needs-reviewer"] },
       { pattern: "\\b(duplicate\\s+of|dup\\s+of)\\b", matchIn: ["title", "body"], labels: ["status:duplicate"] },
     ],
     paths: [
-      { globs: [".github/**"], labels: ["area:ci", "type:chore"] },
-      { globs: ["Dockerfile*", "**/Dockerfile*", "docker-compose*", "**/docker-compose*", "terraform/**", "k8s/**", "helm/**", "infra/**"], labels: ["area:infra"] },
-      { globs: ["**/*.md", "**/*.mdx", "docs/**"], labels: ["area:docs", "type:docs"] },
-      { globs: ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "requirements*.txt", "pyproject.toml", "poetry.lock", "go.mod", "go.sum", "Cargo.toml", "Cargo.lock", "Gemfile", "Gemfile.lock"], labels: ["area:deps", "type:chore"] },
-      { globs: ["test/**", "tests/**", "__tests__/**", "**/*.test.*", "**/*.spec.*"], labels: ["type:test"] },
+      { globs: [".github/**"], labels: ["area:ci", "type:chore", "risk:high"] },
+      { globs: ["**/auth/**", "**/security/**", "**/crypto/**", "SECURITY.md"], labels: ["area:security", "risk:high"] },
+      { globs: ["Dockerfile*", "**/Dockerfile*", "docker-compose*", "**/docker-compose*", "terraform/**", "k8s/**", "helm/**", "infra/**"], labels: ["area:infra", "risk:high"] },
+      { globs: ["**/*.md", "**/*.mdx", "docs/**"], labels: ["area:docs", "type:docs", "risk:low"] },
+      { globs: ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "requirements*.txt", "pyproject.toml", "poetry.lock", "go.mod", "go.sum", "Cargo.toml", "Cargo.lock", "Gemfile", "Gemfile.lock"], labels: ["area:deps", "type:chore", "risk:medium"] },
+      { globs: ["test/**", "tests/**", "__tests__/**", "**/*.test.*", "**/*.spec.*"], labels: ["type:test", "risk:low"] },
       { globs: ["**/*.css", "**/*.scss", "**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "src/ui/**", "src/components/**", "web/**", "frontend/**"], labels: ["area:ui"] },
-      { globs: ["api/**", "server/**", "backend/**", "src/api/**", "src/routes/**", "src/controllers/**", "**/schema.prisma", "migrations/**"], labels: ["area:api"] },
+      { globs: ["api/**", "server/**", "backend/**", "src/api/**", "src/routes/**", "src/controllers/**", "**/schema.prisma", "migrations/**"], labels: ["area:api", "risk:medium"] },
     ],
     fallbackLabels: ["status:needs-triage"],
   };
@@ -164,6 +177,8 @@ categories:
     exclusive: true      # single-select per issue/PR
   priority:
     exclusive: true
+  risk:
+    exclusive: true
   status:
     exclusive: false     # multi-select allowed
   area:
@@ -177,33 +192,27 @@ labels:
     color: "D73A4A"
     description: "Something isn't working as expected"
     aliases: ["bug", "defect", "regression"]
-  - name: "type:feat"
-    color: "0E8A16"
-    description: "New feature or enhancement"
-    aliases: ["enhancement", "feature", "feat"]`,
+  - name: "risk:high"
+    color: "CF222E"
+    description: "High merge risk — security, CI/infra, or large diff"
+    aliases: ["merge-risk:high", "needs-review:HIGH"]`,
     },
     rules: {
       path: "config/rules.yml",
       content: `version: 1
 
 size:
-  - { label: "size:xs", max_lines: 10 }
-  - { label: "size:s",  max_lines: 50 }
-  - { label: "size:m",  max_lines: 200 }
-  - { label: "size:l",  max_lines: 500 }
-  - { label: "size:xl", max_lines: null }
-
-title_prefixes:
-  - pattern: "^fix(\\\\([^)]+\\\\))?!?:"
-    labels: ["type:bug"]
-  - pattern: "^feat(\\\\([^)]+\\\\))?!?:"
-    labels: ["type:feat"]
+  - { label: "size:xs", max_lines: 10,   risk_label: "risk:low" }
+  - { label: "size:s",  max_lines: 50,   risk_label: "risk:low" }
+  - { label: "size:m",  max_lines: 200,  risk_label: "risk:medium" }
+  - { label: "size:l",  max_lines: 500,  risk_label: "risk:high" }
+  - { label: "size:xl", max_lines: null, risk_label: "risk:high" }
 
 paths:
   - globs: [".github/**"]
-    labels: ["area:ci", "type:chore"]
+    labels: ["area:ci", "type:chore", "risk:high"]
   - globs: ["**/*.md", "docs/**"]
-    labels: ["area:docs", "type:docs"]
+    labels: ["area:docs", "type:docs", "risk:low"]
 
 fallback_labels:
   - "status:needs-triage"`,
@@ -317,11 +326,15 @@ jobs:
     };
 
     let sizeLabel = null;
+    let sizeRiskFallback = null;
     if (input.isPullRequest && Number.isFinite(input.lines) && input.lines >= 0) {
       for (const rule of RULES.size) {
         if (rule.maxLines === null || input.lines <= rule.maxLines) {
           sizeLabel = rule.label;
           record(sizeLabel, `diff size: ${input.lines} lines`);
+          if (rule.riskLabel) {
+            sizeRiskFallback = { label: rule.riskLabel, lines: input.lines };
+          }
           break;
         }
       }
@@ -375,13 +388,20 @@ jobs:
       }
     }
 
-    const nonSize = [
-      ...Array.from(chosenExclusive.values()).filter((l) => l !== sizeLabel),
+    let usedSizeRiskFallback = false;
+    if (sizeRiskFallback && !chosenExclusive.has("risk")) {
+      record(sizeRiskFallback.label, `diff size risk: ${sizeRiskFallback.lines} lines`);
+      usedSizeRiskFallback = true;
+    }
+
+    const sizeRiskLabel = usedSizeRiskFallback ? sizeRiskFallback.label : null;
+    const contentMatches = [
+      ...Array.from(chosenExclusive.values()).filter((l) => l !== sizeLabel && l !== sizeRiskLabel),
       ...Array.from(multiLabels),
     ];
 
     let usedFallback = false;
-    if (nonSize.length === 0) {
+    if (contentMatches.length === 0) {
       usedFallback = true;
       RULES.fallbackLabels.forEach((fb) => record(fb, "fallback (no rule matched)"));
     }
@@ -412,7 +432,7 @@ jobs:
 
     if (category === "all") {
       categorySummary.textContent =
-        "Showing all 28 canonical labels. Single-select categories (type, priority, size) keep at most one label per item; status and area allow multiple.";
+        "Showing all 35 canonical labels. Single-select categories (type, priority, risk, size) keep at most one label per item; status and area allow multiple.";
     } else {
       const meta = CATEGORIES[category];
       const mode = meta.exclusive ? "single-select" : "multi-select";
