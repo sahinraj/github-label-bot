@@ -1,26 +1,33 @@
 # Deterministic labeling rules (zero LLM, zero API keys).
-# For exclusive categories (type:*, priority:*), rule sources are evaluated in precedence order:
+# For exclusive categories (type:*, priority:*, risk:*), rule sources are evaluated in precedence order:
 #   1. title_prefixes (highest — e.g. conventional commits "fix: ...")
 #   2. branch_prefixes (e.g. "feat/my-change")
 #   3. authors (e.g. dependabot[bot], renovate[bot])
 #   4. keywords (title matches beat body matches)
-#   5. paths (lowest — e.g. "**/*.md" adds area:docs, and type:docs if no stronger type matched)
+#   5. paths (e.g. ".github/**" adds area:ci + risk:high)
+#   6. size risk_label fallback (lowest — applies risk:* based on diff size if no rule matched risk:*)
 # Multi-select categories (area:*, status:*) accumulate matches from all sources.
 
 version: 1
 
 # PR diff size thresholds based on additions + deletions (evaluated strictly ascending).
+# Optional risk_label acts as a fallback when no explicit risk:* rule matched.
 size:
   - label: "size:xs"
     max_lines: 10
+    risk_label: "risk:low"
   - label: "size:s"
     max_lines: 50
+    risk_label: "risk:low"
   - label: "size:m"
     max_lines: 200
+    risk_label: "risk:medium"
   - label: "size:l"
     max_lines: 500
+    risk_label: "risk:high"
   - label: "size:xl"
     max_lines: null # unbounded catch-all
+    risk_label: "risk:high"
 
 # Conventional commit / title prefix rules (regex, case-insensitive).
 title_prefixes:
@@ -29,7 +36,7 @@ title_prefixes:
   - pattern: "^feat(\\([^)]+\\))?!?:"
     labels: ["type:feat"]
   - pattern: "^docs(\\([^)]+\\))?!?:"
-    labels: ["type:docs", "area:docs"]
+    labels: ["type:docs", "area:docs", "risk:low"]
   - pattern: "^chore(\\([^)]+\\))?!?:"
     labels: ["type:chore"]
   - pattern: "^refactor(\\([^)]+\\))?!?:"
@@ -37,13 +44,13 @@ title_prefixes:
   - pattern: "^perf(\\([^)]+\\))?!?:"
     labels: ["type:perf"]
   - pattern: "^test(\\([^)]+\\))?!?:"
-    labels: ["type:test"]
+    labels: ["type:test", "risk:low"]
   - pattern: "^ci(\\([^)]+\\))?!?:"
-    labels: ["type:chore", "area:ci"]
+    labels: ["type:chore", "area:ci", "risk:high"]
   - pattern: "^build(\\([^)]+\\))?!?:"
     labels: ["type:chore"]
   - pattern: "^(sec|security)(\\([^)]+\\))?!?:"
-    labels: ["type:security"]
+    labels: ["type:security", "area:security", "risk:high"]
 
 # PR head branch prefix rules (case-insensitive).
 branch_prefixes:
@@ -52,13 +59,13 @@ branch_prefixes:
   - prefix: "bugfix/"
     labels: ["type:bug"]
   - prefix: "hotfix/"
-    labels: ["type:bug", "priority:p1-high"]
+    labels: ["type:bug", "priority:p1-high", "risk:high"]
   - prefix: "feat/"
     labels: ["type:feat"]
   - prefix: "feature/"
     labels: ["type:feat"]
   - prefix: "docs/"
-    labels: ["type:docs", "area:docs"]
+    labels: ["type:docs", "area:docs", "risk:low"]
   - prefix: "chore/"
     labels: ["type:chore"]
   - prefix: "refactor/"
@@ -66,33 +73,32 @@ branch_prefixes:
   - prefix: "perf/"
     labels: ["type:perf"]
   - prefix: "test/"
-    labels: ["type:test"]
+    labels: ["type:test", "risk:low"]
   - prefix: "ci/"
-    labels: ["area:ci", "type:chore"]
+    labels: ["area:ci", "type:chore", "risk:high"]
   - prefix: "security/"
-    labels: ["type:security"]
+    labels: ["type:security", "area:security", "risk:high"]
   - prefix: "dependabot/"
-    labels: ["type:chore", "area:deps"]
+    labels: ["type:chore", "area:deps", "risk:medium"]
   - prefix: "renovate/"
-    labels: ["type:chore", "area:deps"]
+    labels: ["type:chore", "area:deps", "risk:medium"]
 
 # Author login rules (exact match or glob, case-insensitive).
 authors:
   - login: "dependabot[bot]"
-    labels: ["type:chore", "area:deps"]
+    labels: ["type:chore", "area:deps", "risk:medium"]
   - login: "dependabot-preview[bot]"
-    labels: ["type:chore", "area:deps"]
+    labels: ["type:chore", "area:deps", "risk:medium"]
   - login: "renovate[bot]"
-    labels: ["type:chore", "area:deps"]
+    labels: ["type:chore", "area:deps", "risk:medium"]
   - login: "github-actions[bot]"
     labels: ["type:chore", "area:ci"]
 
 # Keyword / regex rules on title (and optionally body).
-# Word boundaries are respected when using regex patterns.
 keywords:
   - pattern: "\\b(security|vuln(erability)?|cve-\\d{4}-\\d+|xss|sql\\s*injection|csrf|auth\\s*bypass|secret\\s*leak)\\b"
     match_in: ["title", "body"]
-    labels: ["type:security"]
+    labels: ["type:security", "area:security", "risk:high"]
   - pattern: "\\b(bug|crash(es|ed|ing)?|broken|regression|exception|stack\\s*trace|fails?|failing|failure|error)\\b"
     match_in: ["title"]
     labels: ["type:bug"]
@@ -107,16 +113,16 @@ keywords:
     labels: ["type:refactor"]
   - pattern: "\\b(docs?|readme|typo|documentation|guide)\\b"
     match_in: ["title"]
-    labels: ["type:docs", "area:docs"]
+    labels: ["type:docs", "area:docs", "risk:low"]
   - pattern: "\\b(tests?|unit\\s*test|integration\\s*test|e2e|coverage|flaky)\\b"
     match_in: ["title"]
-    labels: ["type:test"]
+    labels: ["type:test", "risk:low"]
   - pattern: "\\b(p0|sev0|critical|outage|production\\s+down|data\\s+loss|emergency)\\b"
     match_in: ["title", "body"]
-    labels: ["priority:p0-critical"]
+    labels: ["priority:p0-critical", "risk:high"]
   - pattern: "\\b(p1|sev1|urgent|blocker|high\\s+priority)\\b"
     match_in: ["title"]
-    labels: ["priority:p1-high"]
+    labels: ["priority:p1-high", "risk:high"]
   - pattern: "\\b(p2|sev2|medium\\s+priority)\\b"
     match_in: ["title"]
     labels: ["priority:p2-medium"]
@@ -126,6 +132,15 @@ keywords:
   - pattern: "\\b(blocked|waiting\\s+on|depends\\s+on)\\b"
     match_in: ["title"]
     labels: ["status:blocked"]
+  - pattern: "\\b(ready\\s+for\\s+review)\\b"
+    match_in: ["title"]
+    labels: ["status:ready-for-review"]
+  - pattern: "\\b(needs\\s+fix(es)?|changes\\s+requested|requires\\s+submitter\\s+fixes)\\b"
+    match_in: ["title"]
+    labels: ["status:needs-fixes"]
+  - pattern: "\\b(needs\\s+reviewer)\\b"
+    match_in: ["title"]
+    labels: ["status:needs-reviewer"]
   - pattern: "\\b(duplicate\\s+of|dup\\s+of)\\b"
     match_in: ["title", "body"]
     labels: ["status:duplicate"]
@@ -133,20 +148,22 @@ keywords:
 # File path glob rules for PRs (matched with dot: true so .github/** works).
 paths:
   - globs: [".github/**"]
-    labels: ["area:ci", "type:chore"]
+    labels: ["area:ci", "type:chore", "risk:high"]
+  - globs: ["**/auth/**", "**/security/**", "**/crypto/**", "SECURITY.md"]
+    labels: ["area:security", "risk:high"]
   - globs: ["Dockerfile*", "**/Dockerfile*", "docker-compose*", "**/docker-compose*", "terraform/**", "k8s/**", "helm/**", "infra/**"]
-    labels: ["area:infra"]
+    labels: ["area:infra", "risk:high"]
   - globs: ["**/*.md", "**/*.mdx", "docs/**"]
-    labels: ["area:docs", "type:docs"]
+    labels: ["area:docs", "type:docs", "risk:low"]
   - globs: ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "requirements*.txt", "pyproject.toml", "poetry.lock", "go.mod", "go.sum", "Cargo.toml", "Cargo.lock", "Gemfile", "Gemfile.lock"]
-    labels: ["area:deps", "type:chore"]
+    labels: ["area:deps", "type:chore", "risk:medium"]
   - globs: ["test/**", "tests/**", "__tests__/**", "**/*.test.*", "**/*.spec.*"]
-    labels: ["type:test"]
+    labels: ["type:test", "risk:low"]
   - globs: ["**/*.css", "**/*.scss", "**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "src/ui/**", "src/components/**", "web/**", "frontend/**"]
     labels: ["area:ui"]
   - globs: ["api/**", "server/**", "backend/**", "src/api/**", "src/routes/**", "src/controllers/**", "**/schema.prisma", "migrations/**"]
-    labels: ["area:api"]
+    labels: ["area:api", "risk:medium"]
 
-# Applied to open issues/PRs when no non-size rule matched and the item has no existing labels.
+# Applied to open issues/PRs when no content rule matched and the item has no existing labels.
 fallback_labels:
   - "status:needs-triage"

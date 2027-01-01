@@ -93,7 +93,68 @@ describe("matchLabels", () => {
       config.labels
     );
     assert.ok(res.labels.includes("type:security"));
+    assert.ok(res.labels.includes("area:security"));
+    assert.ok(res.labels.includes("risk:high"));
     assert.ok(res.labels.includes("priority:p0-critical"));
+  });
+
+  it("lets CI path risk:high override tiny PR diff-size risk:low, while using size fallback otherwise", () => {
+    const ciPr = matchLabels(
+      {
+        number: 15,
+        title: "chore: tweak timeout",
+        body: "",
+        author: "alice",
+        isPullRequest: true,
+        branch: "patch-2",
+        files: [".github/workflows/release.yml"],
+        additions: 1,
+        deletions: 1,
+        existingLabels: [],
+      },
+      config.rules,
+      config.labels
+    );
+    assert.ok(ciPr.labels.includes("size:xs"));
+    assert.ok(ciPr.labels.includes("risk:high"));
+    assert.ok(!ciPr.labels.includes("risk:low"));
+
+    const plainLargePr = matchLabels(
+      {
+        number: 16,
+        title: "refactor: reorganize internals",
+        body: "",
+        author: "alice",
+        isPullRequest: true,
+        branch: "refactor/core",
+        files: ["src/engine.ts"],
+        additions: 220,
+        deletions: 100,
+        existingLabels: [],
+      },
+      config.rules,
+      config.labels
+    );
+    assert.ok(plainLargePr.labels.includes("size:l"));
+    assert.ok(plainLargePr.labels.includes("risk:high"));
+  });
+
+  it("matches action-oriented status keywords", () => {
+    const res = matchLabels(
+      {
+        number: 17,
+        title: "Update docs [ready for review]",
+        body: "",
+        author: "carol",
+        isPullRequest: false,
+        existingLabels: [],
+      },
+      config.rules,
+      config.labels
+    );
+    assert.ok(res.labels.includes("status:ready-for-review"));
+    assert.ok(res.labels.includes("type:docs"));
+    assert.ok(res.labels.includes("risk:low"));
   });
 
   it("falls back to status:needs-triage when nothing matches and issue has no labels", () => {
